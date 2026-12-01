@@ -23,6 +23,10 @@
 %}
 close all
 
+% Change around i_select to select different system-sets (e.g. different biases)
+i_select = 5; 
+
+
 %% In the paper, we utilize the data in the  file "Figure_1_R2_Values.mat"
 if exist("Figure_1_R2_Values.mat", "file") == 0
     %% Parameters
@@ -36,7 +40,8 @@ if exist("Figure_1_R2_Values.mat", "file") == 0
     eps_list  = logspace(-3, -0.5, 8); 
     plot_on = 1;    
     
-    load MassSpringSystemData.mat
+    scriptDir = fileparts(mfilename('fullpath')); % Folder containing this script
+    load(fullfile(scriptDir, "..", "GenerateSystemData", "MassSpringSystemData.mat"))
     
     N_order = size(sys_cell_cell{1}{1}.A,2);
     
@@ -49,7 +54,6 @@ if exist("Figure_1_R2_Values.mat", "file") == 0
     predictions_cell = cell(N_sims,1);
     for i = 1:N_sims
         disp("Running " + i + "/" + N_sims)
-        i_select = 3; 
         if N_sims > 5
             plot_on = 0;
         end
@@ -97,7 +101,7 @@ fig = figure();
 for i = 1:length(i_select)
 plot(R2(i_select(i),:)' * 100, '-o', 'LineWidth', 1.5, 'Color',colorlist{i}); grid on; hold on
 end
-ylim([75 104])
+ylim([0 104])
 ylabel("$R^2$ (\%)")
 
 % title('$R^2$ value of predictions')

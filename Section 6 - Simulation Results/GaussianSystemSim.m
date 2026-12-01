@@ -11,12 +11,13 @@ r = @(t) 1.*sin((t-l)/5);
 
 lambda_g    = logspace(-4, 2, 16);
 
-% load("MassSpringSystemData.mat")
-load("GaussianSystemData.mat")
+scriptDir   = fileparts(mfilename('fullpath')); % Folder containing this script
+load(fullfile(scriptDir, "..", "GenerateSystemData", "GaussianSystemData.mat"))
 
 N_order = size(sys_cell_cell{1}{1}.A, 1);
 N_sys = numel(sys_cell_cell{1});
 plot_cell_cell = cell(N_sims, 1);
+
 % Preallocate table
 Results     = table('Size',[N_sims 8], ...
     'VariableTypes', repmat("cell",1,8), ...
@@ -49,7 +50,7 @@ for i = 1:N_sims
     plot_cell_cell{i} = plot_cell;
 end
 
-save("Data\GaussianSimulationData3", "Results", "N_sims", "N_order", "N_sys","T","l","GapMatCell","lambda_g", "sys_cell_cell" , "plot_cell_cell", "matNames", "r")
+save(fullfile(scriptDir, "Data", "GaussianSimulationData3"),"Results", "N_sims", "N_order", "N_sys","T","l","GapMatCell","lambda_g", "sys_cell_cell" , "plot_cell_cell", "matNames", "r")
 function [RMSE, RMSU, RMSE_orac, RMSU_orac, matNames, plot_cell, gap_list, alpha_list] = OptimalPrune(N_order, r, lambda_g, T, T_sim, l, gap_mats, sys_cell)
 rng('shuffle')    
 %% PARAMETERS
@@ -133,7 +134,7 @@ rng('shuffle')
         alpha_list(:, 2*k+2) = beta_LSFit;
 
         if beta_LSFit(1) > 0.99
-            disp("LS weighting gone wrong! eps = " + num2str(eps_list(k), 2))
+            disp("LS weighting heavily biased towards nominal system! eps = " + num2str(eps_list(k), 2))
         end
         H_LS_fit  = traj2Hankel([u_nom; y_NominalAlpha], T_ini, N);
         LSFitMats = SaveControllerData(H_LS_fit, T_ini, N, Q, R);

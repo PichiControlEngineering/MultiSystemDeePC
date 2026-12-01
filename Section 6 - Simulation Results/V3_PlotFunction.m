@@ -1,11 +1,20 @@
-function V3_PlotFunction(filename)
+function V3_PlotFunction(filename, save_figs)
 %% Use The results from OptPruneMonteCarlo and plot them
+% save_figs (optional, default false): export the figures to the Figures folder
+if nargin < 2
+    save_figs = false;
+end
+fig_dir = fullfile(fileparts(mfilename('fullpath')), "Figures");
+if save_figs && ~isfolder(fig_dir)
+    mkdir(fig_dir)
+end
+
 % Data processing
-if filename{1}(6) == 'M'
-  system_type = 'MassSpring';
-  
-elseif filename{1}(6) == 'G'
-   system_type = 'Gaussian';
+[~, data_name] = fileparts(filename); % Only check the file name, not the folders
+if contains(data_name, "MassSpring", 'IgnoreCase', true)
+    system_type = "MassSpring";
+elseif contains(data_name, "Gaus", 'IgnoreCase', true)
+    system_type = "Gaussian";
 else
     system_type = "Unknown";
 end
@@ -123,9 +132,11 @@ for i = i_select
 end
 swarmplot_RMS.Position = [150, 100, 1100, 600];
 tightfig(swarmplot_RMS)
-file_location = "Figures\"+system_type+"Swarmplot.pdf";
-exportgraphics(gcf, file_location{1}, 'ContentType','vector', 'BackgroundColor','none');
-disp("Saved image!")
+if save_figs
+    file_location = fullfile(fig_dir, system_type+"Swarmplot.pdf");
+    exportgraphics(gcf, file_location, 'ContentType','vector', 'BackgroundColor','none');
+    disp("Saved image!")
+end
 
 %% Creating Histograms
 % Sizes
@@ -165,9 +176,11 @@ end
 
 hist.Position = [200, 100, 800, 600];
 tightfig(hist)
-file_location = "Figures\"+system_type+"Histogram.pdf";
-exportgraphics(gcf, file_location{1}, 'ContentType','vector', 'BackgroundColor','none');
-disp("Saved image!")
+if save_figs
+    file_location = fullfile(fig_dir, system_type+"Histogram.pdf");
+    exportgraphics(gcf, file_location, 'ContentType','vector', 'BackgroundColor','none');
+    disp("Saved image!")
+end
 
 %% Plotting trajectories
 [~, Opt_Fed_Ctrl_select] = min(mean_J_for_i_select(2:end));
@@ -191,9 +204,11 @@ empty_leg = {"", "","","","","","","",""}; %we put legend in the caption
 plot_fig = PlotFunction(mean_plot_cell, l, r, '', empty_leg, 1, "max", 1, color_select);
 plot_fig.Position = [150, 150, 800, 800];
 tightfig(plot_fig)
-file_location = "Figures\"+system_type+"Trajectory.pdf";
-exportgraphics(gcf, file_location{1}, 'ContentType','vector', 'BackgroundColor','none');
-disp("Saved Trajectory image!")
+if save_figs
+    file_location = fullfile(fig_dir, system_type+"Trajectory.pdf");
+    exportgraphics(gcf, file_location, 'ContentType','vector', 'BackgroundColor','none');
+    disp("Saved Trajectory image!")
+end
 
 end
 

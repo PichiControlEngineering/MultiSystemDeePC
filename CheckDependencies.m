@@ -86,6 +86,7 @@ end
 cvxPresent = ~isempty(which('cvx_setup')) || ~isempty(which('cvx_install')) || ~isempty(which('cvx_begin'));
 if ~cvxPresent
     missing{end+1,1} = 'CVX (third-party)';
+    disp("CVX not found! Please install its latest release at: https://github.com/cvxr/CVX/releases")
 end
 
 % Display results

@@ -11,9 +11,8 @@ r = @(t) 1.*sin((t-l)/2.5);
 
 lambda_g    = logspace(-4, 2, 16);
 
-load("MassSpringSystemData.mat")
-% load("GaussianSystemData.mat")
-
+scriptDir   = fileparts(mfilename('fullpath')); % Folder containing this script
+load(fullfile(scriptDir, "..", "GenerateSystemData", "MassSpringSystemData.mat"))
 
 N_order = size(sys_cell_cell{1}{1}.A, 1);
 N_sys = numel(sys_cell_cell{1});
@@ -134,7 +133,7 @@ rng('shuffle')
         alpha_list(:, end+2) = beta_LSFit;
 
         if beta_LSFit(1) > 0.99
-            disp("LS weighting gone wrong! eps = " + num2str(eps_list(k), 2))
+            disp("LS weighting heavily biased towards nominal system! eps = " + num2str(eps_list(k), 2))
         end
         H_LS_fit  = traj2Hankel([u_nom; y_NominalAlpha], T_ini, N);
         LSFitMats = SaveControllerData(H_LS_fit, T_ini, N, Q, R);
